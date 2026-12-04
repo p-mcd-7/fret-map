@@ -21,7 +21,7 @@
   --penta:#ece8ff; --on-penta:#1a1630;
   --extra:#5eead4;
   --board:#171429; --string:#9a94c0; --fret:#3f3a62; --nut:#d9d4f5; --inlay:#262244;
-  --path:#ff5fa8;
+  --path:#ff5fa8; --flavour:#ffc857; --on-flavour:#2b1a00;
   --sel:#ece8ff; --on-sel:#1a1630;
   --round:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
 }
@@ -32,7 +32,7 @@
   --penta:#2f2140; --on-penta:#ffffff;
   --extra:#0b7d74;
   --board:#fbf5f6; --string:#958a9b; --fret:#cdc2cd; --nut:#3a2a44; --inlay:#efe6ee;
-  --path:#d6247f;
+  --path:#d6247f; --flavour:#b86e00; --on-flavour:#ffffff;
   --sel:#2f2140; --on-sel:#ffffff;
 }
 *{box-sizing:border-box}
@@ -127,6 +127,40 @@ body.fit.roomy .under{font-size:15px}
 body.fit.roomy .under .hint{font-size:16px}
 @media (orientation:portrait){ body.fit .chords{grid-template-columns:repeat(4,minmax(0,1fr))} }
 body.jam.fit .board-wrap{flex:1}
+.trow{display:flex;align-items:center;gap:8px}
+.styletag{font-size:13px;font-weight:700;color:var(--root);white-space:nowrap;margin-right:8px}
+.chord.used{outline:2px solid var(--root);outline-offset:-2px}
+.chord .nm.long{font-size:17px}
+body.fit.roomy .chord .nm.long{font-size:21px}
+.bor{font-style:normal;font-size:10px;font-weight:700;color:var(--flavour);margin-left:4px;text-transform:uppercase;letter-spacing:.04em}
+#genreSlot{margin-top:8px}
+.progs{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.progs .label{margin-right:0;font-size:13px}
+.progs .seg button{min-height:36px;font-size:14px}
+.bars{display:grid;gap:4px}
+.pbar{background:var(--surface2);border-radius:8px;padding:6px 4px;min-width:0;display:flex;align-items:baseline;justify-content:center;gap:6px;white-space:nowrap;overflow:hidden}
+.pbar b{font-family:var(--round);font-size:15px}
+.pbar small{color:var(--muted);font-size:11px}
+.short2{display:none}
+.short{display:none}
+#styleSeg button{padding:0 10px}
+@media (max-width:1300px){
+  .full{display:none}
+  .short{display:inline}
+  #jamBtn{padding:0 14px}
+  .bars.many .pbar small{display:none}
+}
+@media (max-width:1100px){
+  #styleSeg button{padding:0 7px;min-width:0}
+  .bar{gap:10px 10px}
+}
+@media (max-width:1200px){
+  .full2{display:none}
+  .short2{display:inline}
+  .stepper .lvl{min-width:104px}
+  .stepper button{width:42px}
+}
+.pbar.b4{margin-left:6px}
 [hidden]{display:none!important}
 .jam-only{display:none}
 body.jam .jam-hide{display:none}
@@ -167,7 +201,7 @@ svg text{font-family:inherit}
 <div class="bar">
   <div class="keyname">
     <span class="mark" id="mark" aria-hidden="true"></span>
-    <div><h1 id="keyTitle">C major</h1><p id="keySub"></p></div>
+    <div><h1 id="keyTitle">C major</h1><p><span class="styletag" id="styleTag" hidden></span><span id="keySub"></span></p></div>
   </div>
   <div class="seg roots jam-hide" id="roots" role="group" aria-label="Key"></div>
   <div class="seg jam-hide" id="modeSeg" role="group" aria-label="Major or minor">
@@ -175,14 +209,14 @@ svg text{font-family:inherit}
     <button data-mode="minor">Minor</button>
   </div>
   <button class="pill" id="relBtn" title="Same notes, different home note"></button>
-  <span class="spacer"></span>
+  <span class="spacer jam-only"></span>
   <button class="pill jam-only" id="jamExit"></button>
 </div>
 
 <div class="bar">
   <div class="seg" id="notesSeg" role="group" aria-label="Notes shown">
-    <button data-notes="penta">Pentatonic</button>
-    <button data-notes="scale">+ Full scale</button>
+    <button data-notes="penta" aria-label="Pentatonic"><span class="full2">Pentatonic</span><span class="short2">Penta</span></button>
+    <button data-notes="scale" aria-label="Add full scale"><span class="full2">+ Full scale</span><span class="short2">+ Scale</span></button>
   </div>
   <div class="stepper" aria-label="How much of the neck to show">
     <button id="less" aria-label="Show less">&minus;</button>
@@ -190,8 +224,16 @@ svg text{font-family:inherit}
     <button id="more" aria-label="Show more">+</button>
   </div>
   <div class="seg jam-hide" id="labelSeg" role="group" aria-label="Dot labels">
-    <button data-labels="names">Note names</button>
-    <button data-labels="degrees">Degrees</button>
+    <button data-labels="names" aria-label="Note names"><span class="full">Note names</span><span class="short">ABC</span></button>
+    <button data-labels="degrees" aria-label="Scale degrees"><span class="full">Degrees</span><span class="short">123</span></button>
+  </div>
+  <div class="seg jam-hide" id="styleSeg" role="group" aria-label="Style">
+    <button data-style="" aria-label="Style off"><span class="full">Style off</span><span class="short">Off</span></button>
+    <button data-style="blues">Blues</button>
+    <button data-style="rock">Rock</button>
+    <button data-style="funk">Funk</button>
+    <button data-style="folk">Folk</button>
+    <button data-style="jazz">Jazz</button>
   </div>
   <span class="spacer"></span>
   <button class="pill jam-hide" id="jamBtn"></button>
@@ -301,9 +343,105 @@ function chordShape(pc,q){
   return {frets: q==="M"?[-1,a,a+2,a+2,a+2,a]:[-1,a,a+2,a+2,a+1,a], barre:{fret:a,from:1}};
 }
 
+/* ---------- Styles (genre packs) ---------- */
+const DEG=["1","♭2","2","♭3","3","4","♭5","5","♭6","6","♭7","7"];
+const FLAT_NAMES=["C","Db","D","Eb","E","F","Gb","G","Ab","A","Bb","B"];
+const LETTER_OFF=[0,1,1,2,2,3,4,4,5,5,6,6];
+function spellSemi(rootName, semi){
+  const li=LETTERS.indexOf(rootName[0]), rpc=namePc(rootName), pc=(rpc+semi)%12;
+  const L=LETTERS[(li+LETTER_OFF[semi])%7], diff=(pc-LETTER_PC[L]+24)%12;
+  const n = diff===0?L : diff===1?L+"#" : diff===11?L+"b" : null;
+  return (!n || ["Cb","Fb","E#","B#"].includes(n)) ? FLAT_NAMES[pc] : n;
+}
+const MP=[0,3,5,7,10];
+const SUF={"M":"","m":"m","5":"5","7":"7","m7":"m7","9":"9","maj7":"maj7","m7b5":"m7♭5"};
+const OPEN7={4:[0,2,0,1,0,0],9:[-1,0,2,0,2,0],2:[-1,-1,0,2,1,2],7:[3,2,0,0,0,1],0:[-1,3,2,3,1,0],11:[-1,2,1,2,0,2]};
+const OPENM7={4:[0,2,0,0,0,0],9:[-1,0,2,0,1,0],2:[-1,-1,0,2,1,1]};
+const FOLK={"0M":["Cadd9",[-1,3,2,0,3,3]],"7M":["G",[3,2,0,0,3,3]],"2M":["Dsus2",[-1,-1,0,2,3,0]],"9M":["Asus2",[-1,0,2,2,0,0]],
+            "4m":["Em7",[0,2,2,0,3,3]],"9m":["Am7",[-1,0,2,0,1,0]],"2m":["Dm7",[-1,-1,0,2,1,1]],"5M":["Fmaj7",[-1,-1,3,2,1,0]]};
+function voicing(pc,type,shell){
+  const e=(pc-4+12)%12, a=(pc-9+12)%12;
+  if(shell){
+    const c=[];
+    if(type==="maj7"){ c.push([e,-1,e+1,e+1,-1,-1]); if(a>=1) c.push([-1,a,a-1,a+1,-1,-1]); }
+    if(type==="7"){ c.push([e,-1,e,e+1,-1,-1]); if(a>=1) c.push([-1,a,a-1,a,-1,-1]); }
+    if(type==="m7"){ c.push([e,-1,e,e,-1,-1]); if(a>=2) c.push([-1,a,a-2,a,-1,-1]); }
+    if(type==="m7b5"){ if(e>=1) c.push([e,-1,e,e,e-1,-1]); c.push([-1,a,a+1,a,a+1,-1]); }
+    c.sort((x,y)=>Math.max(...x)-Math.max(...y));
+    return {frets:c[0]};
+  }
+  if(type==="5") return {frets: e<=a ? [e,e+2,e+2,-1,-1,-1] : [-1,a,a+2,a+2,-1,-1]};
+  if(type==="7"){
+    if(OPEN7[pc]) return {frets:OPEN7[pc]};
+    return e<=a ? {frets:[e,e+2,e,e+1,e,e],barre:{fret:e,from:0}} : {frets:[-1,a,a+2,a,a+2,a],barre:{fret:a,from:1}};
+  }
+  if(type==="m7"){
+    if(OPENM7[pc]) return {frets:OPENM7[pc]};
+    return e<=a ? {frets:[e,e+2,e,e,e,e],barre:{fret:e,from:0}} : {frets:[-1,a,a+2,a,a+1,a],barre:{fret:a,from:1}};
+  }
+  if(type==="9") return a===0 ? {frets:[-1,0,2,4,2,3]} : {frets:[-1,a,a-1,a,a,a]};
+  return chordShape(pc,type);
+}
+const boxSpan = h => h===0 ? "open to fret 3" : `frets ${h}–${h+3}`;
+const STYLES={
+  blues:{label:"Blues",
+    scale:m=>m==="major" ? {penta:MP,extra:[2,4,9],flavour:[6],ring:null,fl:"Blue note (♭5)",ex:"Sweet major notes"}
+                         : {penta:MP,extra:[2,8],flavour:[6],ring:3,fl:"Blue note (♭5)"},
+    chords:m=>m==="major" ? [[0,"7","I7"],[5,"7","IV7"],[7,"7","V7"]] : [[0,"m7","i7"],[5,"m7","iv7"],[7,"7","V7"]],
+    progs:m=>m==="major" ? [["12-bar",[0,0,0,0,1,1,0,0,2,1,0,2]],["Quick change",[0,1,0,0,1,1,0,0,2,1,0,2]],["Turnaround",[0,1,0,2]]]
+                         : [["Minor 12-bar",[0,0,0,0,1,1,0,0,2,1,0,2]],["Two-chord vamp",[0,0,1,1]],["Turnaround",[0,1,2,0]]],
+    hint:(k,t,sp)=>k.mode==="major" ? `Blues in ${t}: home is the ${t} minor pentatonic box at ${sp}, even over major chords. + Full scale adds the sweeter major notes, 3 frets down.`
+                                    : `Minor blues in ${t}: home box at ${sp}. The blue note sits between the 4 and the 5.`},
+  rock:{label:"Rock",
+    scale:m=>m==="major" ? {penta:MP,extra:[2,9],flavour:[4],ring:null,fl:"Major 3rd"} : {penta:MP,extra:[2,8],flavour:[9],ring:3,fl:"Dorian 6th"},
+    chords:m=>m==="major" ? [[0,"5","I"],[3,"5","♭III",1],[5,"5","IV"],[7,"5","V"],[10,"5","♭VII",1]]
+                          : [[0,"5","i"],[3,"5","♭III"],[5,"5","iv"],[7,"5","v"],[8,"5","♭VI"],[10,"5","♭VII"]],
+    progs:m=>m==="major" ? [["I–♭VII–IV",[0,4,2,0]],["I–IV–V",[0,2,3,2]],["I–♭III–IV",[0,1,2,0]]]
+                         : [["i–♭VII–♭VI–♭VII",[0,5,4,5]],["i–♭VI–♭III–♭VII",[0,4,1,5]],["i–♭III–♭VII–iv",[0,1,5,2]]],
+    hint:(k,t,sp)=>k.mode==="major" ? `Rock in ${t}: ${t} minor pentatonic at ${sp} over power chords. Hammer from the ♭3 onto the major 3rd.`
+                                    : `Rock in ${t} minor: home box at ${sp}. The Dorian 6th adds a brighter colour.`},
+  funk:{label:"Funk",
+    scale:m=>m==="major" ? {penta:MP,extra:[2,9],flavour:[4],ring:null,fl:"Major 3rd"} : {penta:MP,extra:[2],flavour:[9],ring:3,fl:"Dorian 6th"},
+    chords:m=>m==="major" ? [[0,"9","I9"],[5,"9","IV9"],[7,"9","V9"]] : [[0,"m7","i7"],[5,"9","IV9",1],[7,"m7","v7"]],
+    progs:m=>m==="major" ? [["One-chord vamp",[0]],["I9–IV9",[0,0,1,1]],["I9–IV9–I9–V9",[0,1,0,2]]]
+                         : [["One-chord vamp",[0]],["i7–IV9",[0,1]],["i7–IV9–i7–v7",[0,1,0,2]]],
+    hint:(k,t,sp)=>k.mode==="major" ? `Funk in ${t}: ${t} minor pentatonic at ${sp} over 9th chords. The major 3rd is the chord's own colour.`
+                                    : `Funk in ${t} minor (Dorian): home box at ${sp}. The 6th is the note that makes it Dorian.`},
+  folk:{label:"Folk", revoice:true,
+    progs:m=>m==="major" ? [["I–V–vi–IV",[0,4,5,3]],["I–IV–I–V",[0,3,0,4]],["vi–IV–I–V",[5,3,0,4]]]
+                         : [["i–VI–III–VII",[0,4,1,5]],["i–VII–VI–VII",[0,5,4,5]],["i–iv–v–i",[0,2,3,0]]],
+    addHint:k=>{ const maj=k.mode==="major"?k.pc:k.relPc, open={7:"G",0:"C",2:"D",9:"A",4:"E"};
+      if(open[maj]) return " Open, ringing chord shapes below.";
+      for(let f=1;f<=5;f++){ const sh=open[(maj-f+12)%12]; if(sh) return ` For open shapes, capo ${f} and play as if in ${sh}.`; }
+      return ""; }},
+  jazz:{label:"Jazz", shell:true,
+    chords:m=>m==="major" ? [[0,"maj7","Imaj7"],[2,"m7","ii7"],[4,"m7","iii7"],[5,"maj7","IVmaj7"],[7,"7","V7"],[9,"m7","vi7"],[11,"m7b5","viiø"]]
+                          : [[0,"m7","i7"],[2,"m7b5","iiø"],[3,"maj7","♭IIImaj7"],[5,"m7","iv7"],[7,"7","V7",1],[8,"maj7","♭VImaj7"],[10,"7","♭VII7"]],
+    progs:m=>m==="major" ? [["ii–V–I",[1,4,0,0]],["I–vi–ii–V",[0,5,1,4]],["iii–vi–ii–V",[2,5,1,4]]]
+                         : [["iiø–V–i",[1,4,0,0]],["iv–♭VII–♭III–♭VI",[3,6,2,5]],["i–iv–iiø–V",[0,3,1,4]]],
+    addHint:()=>" Shell voicings below; aim your lines at each chord's 3rd and 7th."}
+};
+function viewOf(k){
+  const st=STYLES[state.style], rec=st&&st.scale ? st.scale(k.mode) : null, notes=new Map();
+  if(!rec){
+    k.pcs.forEach((pc,i)=>notes.set(pc,{name:pretty(k.names[i]),deg:k.S.degrees[i],kind:pc===k.pc?"root":k.pentaPcs.includes(pc)?"penta":"extra"}));
+    return {notes,ring:k.relPc,home:k.home,rec:null};
+  }
+  const put=(semi,kind)=>notes.set((k.pc+semi)%12,{name:pretty(spellSemi(k.rootName,semi)),deg:DEG[semi],kind:semi===0?"root":kind});
+  rec.penta.forEach(x=>put(x,"penta")); rec.extra.forEach(x=>put(x,"extra")); rec.flavour.forEach(x=>put(x,"flavour"));
+  return {notes,ring:rec.ring===null?null:(k.pc+rec.ring)%12,home:(k.pc-4+12)%12,rec};
+}
+function styleChords(k){
+  const st=STYLES[state.style]; if(!st) return null;
+  if(st.revoice) return k.chords.filter(c=>c.q!=="d").map(c=>{ const f=FOLK[c.pc+c.q];
+    return {numeral:c.numeral,name:f?f[0]:c.name,shape:f?{frets:f[1]}:chordShape(c.pc,c.q)}; });
+  return st.chords(k.mode).map(([semi,type,num,bor])=>({numeral:num,name:pretty(spellSemi(k.rootName,semi))+SUF[type],
+    shape:voicing((k.pc+semi)%12,type,st.shell),borrowed:!!bor}));
+}
+
 /* ---------- State ---------- */
 const LEVELS = ["Home shape","Neighbours","Second home","Whole neck"];
-let state = {pc:0, mode:"major", notes:"penta", level:1, labels:"names", theme:null, jam:false, spot:0};
+let state = {pc:0, mode:"major", notes:"penta", level:1, labels:"names", theme:null, jam:false, spot:0, style:null, prog:0};
 try{ const s=JSON.parse(localStorage.getItem("fretmap")||"null"); if(s) state=Object.assign(state,s,{jam:false}); }catch(e){}
 if(!state.theme) state.theme = (window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches) ? "light" : "dark";
 function save(){ try{ localStorage.setItem("fretmap", JSON.stringify(state)); }catch(e){} }
@@ -315,15 +453,15 @@ let SGAP=37, BH=322, K=1;
 const fx = f => f===0 ? 30 : NUT + (f-0.5)*FW;
 const sy = s => SY0 + s*SGAP;
 const GRAD = id => `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--root)"/><stop offset="1" style="stop-color:var(--root2)"/></linearGradient>`;
-function boardModel(k){
+function boardModel(home){
   const whole = state.level===4;
-  const wins = whole ? allInstances(k.home) : levelWindows(k.home, state.level);
+  const wins = whole ? allInstances(home) : levelWindows(home, state.level);
   const active = f => whole || wins.some(w=>f>=w.lo&&f<=w.hi);
   const lit = f => !whole || !state.spot || wins.some(w=>w.pos===state.spot&&f>=w.lo&&f<=w.hi);
   let run=[];
   if(state.level===2||state.level===3){
-    const shift = k.home>=2 ? 0 : (k.home===0 ? 12 : 0);
-    run = RUN.map(([ls,off])=>[5-ls, k.home+off+shift]).filter(([s,f])=>f>=0&&f<=LAST_FRET&&active(f));
+    const shift = home>=2 ? 0 : (home===0 ? 12 : 0);
+    run = RUN.map(([ls,off])=>[5-ls, home+off+shift]).filter(([s,f])=>f>=0&&f<=LAST_FRET&&active(f));
     if(run.length<6) run=[];
   }
   return {whole,wins,active,lit,run};
@@ -346,7 +484,7 @@ function renderBoard(k){
     const mark=[3,5,7,9,12,15,17].includes(f);
     h+=`<text class="t-fret${mark?" mark":""}" x="${fx(f)}" y="${bottom+22+16*K}">${f}</text>`;
   }
-  const {whole,wins,active,lit,run} = boardModel(k);
+  const v=viewOf(k), {whole,wins,active,lit,run} = boardModel(v.home);
   const rows=[-99,-99];
   for(const w of wins){
     if(whole && state.spot && w.pos!==state.spot) continue;
@@ -363,18 +501,19 @@ function renderBoard(k){
   }
   const now=new Set();
   for(let s=0;s<6;s++) for(let f=0;f<=LAST_FRET;f++){
-    const pc=(OPEN[s]+f)%12, di=k.pcs.indexOf(pc); if(di<0||!active(f)) continue;
-    const isPenta=k.pentaPcs.includes(pc); if(!isPenta && state.notes!=="scale") continue;
-    const label = state.labels==="names" ? pretty(k.names[di]) : k.S.degrees[di];
+    const pc=(OPEN[s]+f)%12, n=v.notes.get(pc); if(!n||!active(f)) continue;
+    if(n.kind==="extra" && state.notes!=="scale") continue;
+    const label = state.labels==="names" ? n.name : n.deg;
     const x=fx(f), y=sy(s), key=s+"-"+f; now.add(key);
-    const fresh=!prevDots.has(key), inHome=f>=k.home&&f<=k.home+3;
+    const fresh=!prevDots.has(key), inHome=f>=v.home&&f<=v.home+3;
     const cls="dot"+(fresh?" in":"")+(lit(f)?"":" dim");
     const delay=fresh&&!inHome?' style="animation-delay:70ms"':"";
     const fs = (label.length>2 ? 11 : (label.length>1 ? 13 : 15))*K;
     let c, tf;
-    if(pc===k.pc){ c=`<circle cx="${x}" cy="${y}" r="${20.5*K}" fill="var(--root)" opacity=".17"/><circle cx="${x}" cy="${y}" r="${16*K}" fill="url(#rg-board)"/>`; tf="var(--on-root)"; }
-    else if(!isPenta){ c=`<circle cx="${x}" cy="${y}" r="${12.5*K}" fill="var(--board)" stroke="var(--extra)" stroke-width="2.5"/>`; tf="var(--extra)"; }
-    else if(pc===k.relPc){ c=`<circle cx="${x}" cy="${y}" r="${13.5*K}" fill="var(--penta)" stroke="var(--root)" stroke-width="${4*K}"/>`; tf="var(--on-penta)"; }
+    if(n.kind==="root"){ c=`<circle cx="${x}" cy="${y}" r="${20.5*K}" fill="var(--root)" opacity=".17"/><circle cx="${x}" cy="${y}" r="${16*K}" fill="url(#rg-board)"/>`; tf="var(--on-root)"; }
+    else if(n.kind==="flavour"){ const d=21*K; c=`<rect x="${x-d/2}" y="${y-d/2}" width="${d}" height="${d}" rx="${3*K}" transform="rotate(45 ${x} ${y})" fill="var(--flavour)"/>`; tf="var(--on-flavour)"; }
+    else if(n.kind==="extra"){ c=`<circle cx="${x}" cy="${y}" r="${12.5*K}" fill="var(--board)" stroke="var(--extra)" stroke-width="2.5"/>`; tf="var(--extra)"; }
+    else if(pc===v.ring){ c=`<circle cx="${x}" cy="${y}" r="${13.5*K}" fill="var(--penta)" stroke="var(--root)" stroke-width="${4*K}"/>`; tf="var(--on-penta)"; }
     else { c=`<circle cx="${x}" cy="${y}" r="${14*K}" fill="var(--penta)"/>`; tf="var(--on-penta)"; }
     h+=`<g class="${cls}"${delay}>${c}<text class="t-dot" x="${x}" y="${y}" fill="${tf}" style="font-size:${fs}px">${label}</text></g>`;
   }
@@ -384,15 +523,20 @@ function renderBoard(k){
 function renderUnder(k){
   const tonic=pretty(k.rootName), rel=pretty(k.relName), a=k.home, b=k.home+3;
   const span = a===0 ? "open to fret 3" : `frets ${a}–${b}`;
-  document.getElementById("hint").textContent = k.mode==="major"
+  const st=STYLES[state.style], v=viewOf(k);
+  let hint = k.mode==="major"
     ? `Home shape: ${span}. It is the ${rel} minor box, and ${tonic} is home.`
     : `Home shape: ${span}, starting on ${tonic} on the low E string.`;
+  if(st&&st.hint) hint=st.hint(k,tonic,boxSpan(v.home));
+  if(st&&st.addHint) hint+=st.addHint(k);
+  document.getElementById("hint").textContent = hint;
   const sw = inner => `<svg viewBox="0 0 18 18">${inner}</svg>`;
-  let lg = `<span class="lg">${sw('<circle cx="9" cy="9" r="8" fill="var(--root)"/>')}${tonic} (home)</span>`
-    + `<span class="lg">${sw('<circle cx="9" cy="9" r="6.5" fill="var(--penta)" stroke="var(--root)" stroke-width="3"/>')}${rel} (relative ${k.relMode} root)</span>`
-    + `<span class="lg">${sw('<circle cx="9" cy="9" r="7.5" fill="var(--penta)"/>')}Pentatonic</span>`;
-  if(state.notes==="scale") lg += `<span class="lg">${sw('<circle cx="9" cy="9" r="6.5" fill="none" stroke="var(--extra)" stroke-width="2.5"/>')}Extra scale notes</span>`;
-  if(boardModel(k).run.length) lg += `<span class="lg">${sw('<rect x="1" y="5" width="16" height="8" rx="4" fill="var(--path)" opacity=".4"/>')}Diagonal run</span>`;
+  let lg = `<span class="lg">${sw('<circle cx="9" cy="9" r="8" fill="var(--root)"/>')}${tonic} (home)</span>`;
+  if(v.ring!==null) lg += `<span class="lg">${sw('<circle cx="9" cy="9" r="6.5" fill="var(--penta)" stroke="var(--root)" stroke-width="3"/>')}${rel} (relative ${k.relMode} root)</span>`;
+  lg += `<span class="lg">${sw('<circle cx="9" cy="9" r="7.5" fill="var(--penta)"/>')}Pentatonic</span>`;
+  if(state.notes==="scale") lg += `<span class="lg">${sw('<circle cx="9" cy="9" r="6.5" fill="none" stroke="var(--extra)" stroke-width="2.5"/>')}${v.rec&&v.rec.ex||"Extra scale notes"}</span>`;
+  if(v.rec&&v.rec.flavour.length) lg += `<span class="lg">${sw('<rect x="3.5" y="3.5" width="11" height="11" rx="2" transform="rotate(45 9 9)" fill="var(--flavour)"/>')}${v.rec.fl}</span>`;
+  if(boardModel(v.home).run.length) lg += `<span class="lg">${sw('<rect x="1" y="5" width="16" height="8" rx="4" fill="var(--path)" opacity=".4"/>')}Diagonal run</span>`;
   document.getElementById("legend").innerHTML = lg;
   const spot=document.getElementById("spot");
   spot.hidden = state.level!==4;
@@ -468,9 +612,25 @@ function chordSvg(shape){
   return `<svg viewBox="-6 3 100 86" preserveAspectRatio="xMidYMin meet" aria-hidden="true">${h}</svg>`;
 }
 function renderChords(k){
-  document.getElementById("chordsTitle").textContent = `Chords in ${pretty(k.rootName)} ${k.mode}`;
-  document.getElementById("chords").innerHTML = k.chords.map((c,i)=>
-    `<div class="chord${i===0?" tonic":""}"><span class="num">${c.numeral}</span><span class="nm">${c.name}</span>${chordSvg(chordShape(c.pc,c.q))}</div>`).join("");
+  const list=styleChords(k), st=STYLES[state.style];
+  const grid=document.getElementById("chords"), slot=document.getElementById("genreSlot");
+  if(!list){
+    document.getElementById("chordsTitle").textContent = `Chords in ${pretty(k.rootName)} ${k.mode}`;
+    grid.style.gridTemplateColumns="";
+    grid.innerHTML = k.chords.map((c,i)=>
+      `<div class="chord${i===0?" tonic":""}"><span class="num">${c.numeral}</span><span class="nm">${c.name}</span>${chordSvg(chordShape(c.pc,c.q))}</div>`).join("");
+    slot.hidden=true; slot.innerHTML=""; return;
+  }
+  const progs=st.progs(k.mode), pi=Math.min(state.prog,progs.length-1), bars=progs[pi][1], used=new Set(bars);
+  document.getElementById("chordsTitle").textContent = `${st.label} chords in ${pretty(k.rootName)} ${k.mode}`;
+  grid.style.gridTemplateColumns = list.length<7 ? `repeat(${list.length},minmax(0,${list.length<5?"190px":"1fr"}))` : "";
+  grid.innerHTML = list.map((c,i)=>
+    `<div class="chord${i===0?" tonic":""}${used.has(i)?" used":""}"><span class="num">${c.numeral}${c.borrowed?'<i class="bor">borrowed</i>':""}</span><span class="nm${c.name.length>4?" long":""}">${c.name}</span>${chordSvg(c.shape)}</div>`).join("");
+  slot.hidden=false;
+  slot.innerHTML = `<div class="progs"><span class="label">Progressions</span><span class="seg">`
+    + progs.map((p,i)=>`<button data-prog="${i}" aria-pressed="${i===pi}">${p[0]}</button>`).join("") + `</span></div>`
+    + `<div class="bars${bars.length>4?" many":""}" style="grid-template-columns:repeat(${bars.length},minmax(0,${bars.length<=4?"130px":"1fr"}))">`
+    + bars.map((ci,i)=>`<div class="pbar${i>0&&i%4===0?" b4":""}"><b>${list[ci].name}</b><small>${list[ci].numeral}</small></div>`).join("") + `</div>`;
 }
 
 /* ---------- Icons ---------- */
@@ -483,7 +643,8 @@ const ICON = {
   collapse: IC('<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>')
 };
 document.getElementById("mark").innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13.5 10.5 8.5l3 7 7-4.7"/><path d="M16.2 9.6l4.6 1-1.4 4.6"/></svg>';
-document.getElementById("jamBtn").innerHTML=ICON.expand+"<span>Jam view</span>";
+document.getElementById("jamBtn").innerHTML=ICON.expand+'<span class="full">Jam view</span>';
+document.getElementById("jamBtn").setAttribute("aria-label","Jam view");
 document.getElementById("jamExit").innerHTML=ICON.collapse+"<span>Exit jam view</span>";
 
 /* ---------- Controls ---------- */
@@ -499,6 +660,9 @@ function render(){
   for(const b of document.querySelectorAll("#modeSeg button")) b.setAttribute("aria-pressed", b.dataset.mode===state.mode);
   for(const b of document.querySelectorAll("#notesSeg button")) b.setAttribute("aria-pressed", b.dataset.notes===state.notes);
   for(const b of document.querySelectorAll("#labelSeg button")) b.setAttribute("aria-pressed", b.dataset.labels===state.labels);
+  if(!STYLES[state.style]) state.style=null;
+  for(const b of document.querySelectorAll("#styleSeg button")) b.setAttribute("aria-pressed", b.dataset.style===(state.style||""));
+  const tag=document.getElementById("styleTag"); tag.hidden=!state.style; tag.textContent=state.style?STYLES[state.style].label:"";
   document.getElementById("relBtn").innerHTML=`${ICON.swap}<span>${pretty(k.relName)} ${k.relMode}</span><small>relative</small>`;
   document.getElementById("lvlName").textContent=LEVELS[state.level-1];
   document.getElementById("lvlDots").innerHTML=[1,2,3,4].map(i=>`<i class="${i<=state.level?"on":""}"></i>`).join("");
@@ -522,7 +686,7 @@ function measure(){
     const cs=getComputedStyle(body), ws=getComputedStyle(wrap);
     const avail=window.innerHeight - wrap.getBoundingClientRect().top - parseFloat(cs.paddingBottom);
     const chrome=wrap.querySelector(".under").offsetHeight + parseFloat(ws.paddingTop) + parseFloat(ws.paddingBottom) + 2;
-    const share = state.jam ? avail - chrome : avail*(window.innerHeight>=900?0.63:0.56) - chrome;
+    const share = state.jam ? avail - chrome : avail*((window.innerHeight>=900?0.63:0.56)-(state.style?0.06:0)) - chrome;
     hpx=Math.max(w*300/1040, Math.min(share, w*(state.jam?640:560)/1040));
   }
   BH=1040*hpx/w; SGAP=(BH-SY0-62)/5; K=Math.max(1,Math.min(1.4,SGAP/37));
@@ -539,6 +703,8 @@ document.addEventListener("click",e=>{
   const t=e.target.closest("button,.wedge"); if(!t) return;
   if(t.classList.contains("wedge")) return set({pc:+t.dataset.pc, mode:t.dataset.mode});
   if(t.dataset.spot!==undefined) return set({spot:+t.dataset.spot});
+  if(t.dataset.style!==undefined) return set({style:(t.dataset.style && t.dataset.style!==state.style) ? t.dataset.style : null, prog:0});
+  if(t.dataset.prog!==undefined) return set({prog:+t.dataset.prog});
   if(t.dataset.pc!==undefined) return set({pc:+t.dataset.pc});
   if(t.dataset.mode) return set({mode:t.dataset.mode});
   if(t.dataset.notes) return set({notes:t.dataset.notes});
