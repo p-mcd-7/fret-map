@@ -2,6 +2,8 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
+<!-- Fret Map. Created by rɪvər ⌁ (Peter McDonald). Copyright © 2026 Peter McDonald. -->
+<meta name="author" content="rɪvər ⌁ (Peter McDonald)">
 <title>Fret Map</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -81,12 +83,34 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .chord.tonic .nm{color:var(--root)}
 .chord svg{width:100%;max-width:120px;height:auto;margin-top:2px}
 .chords-title{font-size:13px;color:var(--muted);margin:0 2px 6px}
+.chords-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 16px}
+.credit{font-size:12px;color:var(--muted);margin:0 4px 6px}
+.credit b{font-weight:600;color:var(--text)}
+@media (display-mode: standalone){
+  body{padding-top:calc(env(safe-area-inset-top) + 36px)}
+}
+body.fit{height:100dvh;min-height:0;overflow:hidden}
+body.fit .board-wrap{flex:none}
+body.fit .bottom{flex:1;min-height:0;display:flex;gap:12px}
+body.fit .bottom>.card{min-height:0}
+body.fit .wheel-card{flex:none;display:flex;align-items:center;justify-content:center}
+body.fit #wheel{max-height:none;min-height:0;width:100%;height:100%}
+body.fit .chords-card{flex:1;min-width:0;display:flex;flex-direction:column}
+body.fit .chords{flex:1;min-height:0;grid-auto-rows:minmax(0,1fr)}
+body.fit .chord{min-height:0;padding-top:10px}
+body.fit .chord svg{flex:1 1 0;min-height:0;max-width:none;height:0}
+body.fit.roomy .chord .nm{font-size:28px}
+body.fit.roomy .chord .num{font-size:16px}
+body.fit.roomy .under{font-size:15px}
+body.fit.roomy .under .hint{font-size:16px}
+@media (orientation:portrait){ body.fit .chords{grid-template-columns:repeat(4,minmax(0,1fr))} }
+body.jam.fit .board-wrap{flex:1}
 [hidden]{display:none!important}
 .jam-only{display:none}
 body.jam .jam-hide{display:none}
 body.jam .jam-only{display:inline-flex}
 body.jam .board-wrap{flex:1;display:flex;flex-direction:column;justify-content:center}
-body.jam #board{max-height:calc(100dvh - 190px)}
+body.jam:not(.fit) #board{max-height:calc(100dvh - 190px)}
 body.jam .keyname h1{font-size:38px}
 @media (max-width:1120px){
   .seg.roots button{min-width:38px;font-size:15px}
@@ -162,9 +186,9 @@ svg text{font-family:inherit}
 </div>
 
 <div class="bottom jam-hide">
-  <div class="card"><svg id="wheel" viewBox="0 0 300 300" role="img" aria-label="Circle of fifths. Tap a key to select it."></svg></div>
-  <div class="card">
-    <p class="chords-title" id="chordsTitle"></p>
+  <div class="card wheel-card" id="wheelCard"><svg id="wheel" viewBox="0 0 300 300" role="img" aria-label="Circle of fifths. Tap a key to select it."></svg></div>
+  <div class="card chords-card">
+    <div class="chords-head"><p class="chords-title" id="chordsTitle"></p><p class="credit">Fret Map by <b>rɪvər ⌁</b> · Peter McDonald · © 2026</p></div>
     <div class="chords" id="chords"></div>
     <div id="genreSlot" hidden></div>
   </div>
@@ -263,16 +287,18 @@ function save(){ try{ localStorage.setItem("fretmap", JSON.stringify(state)); }c
 function set(patch){ Object.assign(state,patch); save(); render(); }
 
 /* ---------- Fretboard ---------- */
-const NUT=58, FW=(1040-NUT-12)/LAST_FRET, SY0=74, SGAP=37;
+const NUT=58, FW=(1040-NUT-12)/LAST_FRET, SY0=74;
+let SGAP=37, BH=322, K=1;
 const fx = f => f===0 ? 30 : NUT + (f-0.5)*FW;
 const sy = s => SY0 + s*SGAP;
 let runShown=false;
 function renderBoard(k){
   const el=document.getElementById("board"); let h="";
+  el.setAttribute("viewBox",`0 0 1040 ${BH.toFixed(1)}`);
   const bottom=sy(5), top=sy(0);
   // inlays
-  for(const f of [3,5,7,9,15,17]) h+=`<circle cx="${fx(f)}" cy="${(top+bottom)/2}" r="9" fill="var(--inlay)"/>`;
-  h+=`<circle cx="${fx(12)}" cy="${sy(1.5)}" r="9" fill="var(--inlay)"/><circle cx="${fx(12)}" cy="${sy(3.5)}" r="9" fill="var(--inlay)"/>`;
+  for(const f of [3,5,7,9,15,17]) h+=`<circle cx="${fx(f)}" cy="${(top+bottom)/2}" r="${9*K}" fill="var(--inlay)"/>`;
+  h+=`<circle cx="${fx(12)}" cy="${sy(1.5)}" r="${9*K}" fill="var(--inlay)"/><circle cx="${fx(12)}" cy="${sy(3.5)}" r="${9*K}" fill="var(--inlay)"/>`;
   // frets and nut
   for(let f=1;f<=LAST_FRET;f++) h+=`<line x1="${NUT+f*FW}" y1="${top}" x2="${NUT+f*FW}" y2="${bottom}" stroke="var(--fret)" stroke-width="2"/>`;
   h+=`<line x1="${NUT}" y1="${top-1}" x2="${NUT}" y2="${bottom+1}" stroke="var(--nut)" stroke-width="6"/>`;
@@ -284,7 +310,7 @@ function renderBoard(k){
   // fret numbers
   for(let f=1;f<=LAST_FRET;f++){
     const mark=[3,5,7,9,12,15,17].includes(f);
-    h+=`<text class="t-fret${mark?" mark":""}" x="${fx(f)}" y="${bottom+38}">${f}</text>`;
+    h+=`<text class="t-fret${mark?" mark":""}" x="${fx(f)}" y="${bottom+22+16*K}">${f}</text>`;
   }
   // active windows
   const whole = state.level===4;
@@ -297,8 +323,8 @@ function renderBoard(k){
     if(whole && state.spot && w.pos!==state.spot) continue;
     const x1 = w.lo===0 ? 12 : NUT+(w.lo-1)*FW+5, x2 = NUT+w.hi*FW-5;
     let row = x1 > rows[0]+4 ? 0 : (x1 > rows[1]+4 ? 1 : 0); rows[row]=x2;
-    const y = row===0 ? 40 : 18, col = w.home ? "var(--root)" : "var(--line)";
-    h+=`<path d="M${x1} ${y+8} V${y} H${x2} V${y+8}" fill="none" stroke="${col}" stroke-width="${w.home?2.5:1.5}" stroke-linecap="round"/>`;
+    const y = row===0 ? 42 : 16, col = w.home ? "var(--root)" : "var(--line)";
+    h+=`<path d="M${x1} ${y+6} V${y} H${x2} V${y+6}" fill="none" stroke="${col}" stroke-width="${w.home?2.5:1.5}" stroke-linecap="round"/>`;
     h+=`<text class="t-pos${w.home?" home":""}" x="${(x1+x2)/2}" y="${y-5}">${w.home?"Home shape":"Position "+w.pos}</text>`;
   }
   // diagonal run
@@ -307,7 +333,7 @@ function renderBoard(k){
     const shift = k.home>=2 ? 0 : (k.home===0 ? 12 : 0);
     const pts = RUN.map(([ls,off])=>[5-ls, k.home+off+shift]).filter(([s,f])=>f>=0&&f<=LAST_FRET&&active(f));
     runShown = pts.length>=6;
-    if(runShown) h+=`<polyline points="${pts.map(([s,f])=>fx(f)+","+sy(s)).join(" ")}" fill="none" stroke="var(--path)" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" opacity=".22"/>`;
+    if(runShown) h+=`<polyline points="${pts.map(([s,f])=>fx(f)+","+sy(s)).join(" ")}" fill="none" stroke="var(--path)" stroke-width="${20*K}" stroke-linecap="round" stroke-linejoin="round" opacity=".22"/>`;
   }
   // dots
   for(let s=0;s<6;s++) for(let f=0;f<=LAST_FRET;f++){
@@ -315,12 +341,12 @@ function renderBoard(k){
     const isPenta=k.pentaPcs.includes(pc); if(!isPenta && state.notes!=="scale") continue;
     const label = state.labels==="names" ? pretty(k.names[di]) : k.S.degrees[di];
     const x=fx(f), y=sy(s), dim = lit(f) ? "" : ' class="dim"';
-    const fs = label.length>2 ? 11 : (label.length>1 ? 13 : 15);
+    const fs = (label.length>2 ? 11 : (label.length>1 ? 13 : 15))*K;
     let c, tf;
-    if(pc===k.pc){ c=`<circle cx="${x}" cy="${y}" r="16" fill="var(--root)"/>`; tf="var(--on-root)"; }
-    else if(!isPenta){ c=`<circle cx="${x}" cy="${y}" r="12.5" fill="var(--surface)" stroke="var(--extra)" stroke-width="2.5"/>`; tf="var(--extra)"; }
-    else if(pc===k.relPc){ c=`<circle cx="${x}" cy="${y}" r="13.5" fill="var(--penta)" stroke="var(--root)" stroke-width="4"/>`; tf="var(--on-penta)"; }
-    else { c=`<circle cx="${x}" cy="${y}" r="14" fill="var(--penta)"/>`; tf="var(--on-penta)"; }
+    if(pc===k.pc){ c=`<circle cx="${x}" cy="${y}" r="${16*K}" fill="var(--root)"/>`; tf="var(--on-root)"; }
+    else if(!isPenta){ c=`<circle cx="${x}" cy="${y}" r="${12.5*K}" fill="var(--surface)" stroke="var(--extra)" stroke-width="2.5"/>`; tf="var(--extra)"; }
+    else if(pc===k.relPc){ c=`<circle cx="${x}" cy="${y}" r="${13.5*K}" fill="var(--penta)" stroke="var(--root)" stroke-width="${4*K}"/>`; tf="var(--on-penta)"; }
+    else { c=`<circle cx="${x}" cy="${y}" r="${14*K}" fill="var(--penta)"/>`; tf="var(--on-penta)"; }
     h+=`<g${dim}>${c}<text class="t-dot" x="${x}" y="${y}" fill="${tf}" style="font-size:${fs}px">${label}</text></g>`;
   }
   el.innerHTML=h;
@@ -398,7 +424,7 @@ function chordSvg(shape){
     else if(f===0) h+=`<circle cx="${X(i)}" cy="11" r="3.2" fill="none" stroke="var(--muted)" stroke-width="1.3"/>`;
     else h+=`<circle cx="${X(i)}" cy="${Y(f-base+0.5)}" r="4.6" fill="var(--penta)"/>`;
   });
-  return `<svg viewBox="0 0 92 92" aria-hidden="true">${h}</svg>`;
+  return `<svg viewBox="-6 3 100 86" preserveAspectRatio="xMidYMin meet" aria-hidden="true">${h}</svg>`;
 }
 function renderChords(k){
   document.getElementById("chordsTitle").textContent = `Chords in ${pretty(k.rootName)} ${k.mode}`;
@@ -427,7 +453,31 @@ function render(){
   document.getElementById("themeBtn").textContent=state.theme==="dark"?"Light":"Dark";
   document.querySelector('meta[name="theme-color"]').content=state.theme==="dark"?"#14161a":"#f4f2ec";
   renderBoard(k); renderUnder(k); renderWheel(k); renderChords(k);
+  layout();
 }
+/* Size the fretboard and bottom panel to fill the screen on large displays */
+const fitQuery = window.matchMedia ? matchMedia("(min-width:900px) and (min-height:640px)") : {matches:false};
+function layout(){
+  const body=document.body, svg=document.getElementById("board"), wrap=svg.parentElement;
+  const fit=fitQuery.matches; body.classList.toggle("fit",fit);
+  body.classList.toggle("roomy", fit && window.innerHeight>=900);
+  const w=svg.clientWidth||1000;
+  let hpx=w*322/1040;
+  if(fit){
+    const cs=getComputedStyle(body), ws=getComputedStyle(wrap);
+    const avail=window.innerHeight - wrap.getBoundingClientRect().top - parseFloat(cs.paddingBottom);
+    const chrome=wrap.querySelector(".under").offsetHeight + parseFloat(ws.paddingTop) + parseFloat(ws.paddingBottom) + 2;
+    const share = state.jam ? avail - chrome : avail*(window.innerHeight>=900?0.63:0.56) - chrome;
+    hpx=Math.max(w*300/1040, Math.min(share, w*(state.jam?640:560)/1040));
+  }
+  BH=1040*hpx/w; SGAP=(BH-SY0-62)/5; K=Math.max(1,Math.min(1.4,SGAP/37));
+  svg.style.height = fit ? hpx+"px" : "";
+  renderBoard(keyInfo(state.pc,state.mode));
+  const card=document.getElementById("wheelCard"), bottom=card.parentElement;
+  card.style.width = (fit && !state.jam) ? Math.min(bottom.clientHeight, bottom.clientWidth*0.36)+"px" : "";
+}
+window.addEventListener("resize",layout);
+window.addEventListener("orientationchange",()=>setTimeout(layout,200));
 function relative(){ const k=keyInfo(state.pc,state.mode); set({pc:k.relPc, mode:k.relMode}); }
 function step(d){ set({level:Math.min(4,Math.max(1,state.level+d))}); }
 document.addEventListener("click",e=>{
