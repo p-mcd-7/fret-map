@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Fret Map</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fret Map">
+<meta name="theme-color" content="#14161a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{
+  --bg:#14161a; --surface:#1d2026; --surface2:#262a32; --line:#3a3f4a; --line-soft:#2c3038;
+  --text:#f2f0ea; --muted:#a3a9b4;
+  --root:#ff8f3f; --on-root:#1a1206;
+  --penta:#ebe8df; --on-penta:#16181c;
+  --extra:#5fd6c9;
+  --string:#8a909c; --fret:#4a505c; --nut:#d8d4c8; --inlay:#2b2f37;
+  --path:#ff8f3f;
+  --sel:#f2f0ea; --on-sel:#14161a;
+}
+[data-theme="light"]{
+  --bg:#f4f2ec; --surface:#ffffff; --surface2:#ebe8e0; --line:#c9c5ba; --line-soft:#dedbd2;
+  --text:#1b1d21; --muted:#5d636e;
+  --root:#d4501a; --on-root:#ffffff;
+  --penta:#24272d; --on-penta:#ffffff;
+  --extra:#0c7a70;
+  --string:#8d8a82; --fret:#b9b5aa; --nut:#3a3d44; --inlay:#ebe8e0;
+  --path:#d4501a;
+  --sel:#1b1d21; --on-sel:#ffffff;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  background:var(--bg); color:var(--text);
+  font:16px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-text-size-adjust:100%; -webkit-tap-highlight-color:transparent;
+  display:flex; flex-direction:column; min-height:100dvh;
+  padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));
+  gap:10px; user-select:none; -webkit-user-select:none;
+}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.keyname{min-width:150px}
+.keyname h1{margin:0;font-size:30px;font-weight:700;letter-spacing:-.01em;line-height:1.05}
+.keyname p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.seg{display:inline-flex;background:var(--surface);border:1px solid var(--line-soft);border-radius:12px;padding:3px;gap:2px}
+.seg button{min-height:42px;min-width:42px;padding:0 12px;border-radius:9px;font-weight:600;font-size:16px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--sel);color:var(--on-sel)}
+.seg.roots button{padding:0 4px;min-width:44px}
+.pill{min-height:48px;padding:0 16px;border-radius:12px;background:var(--surface);border:1px solid var(--line-soft);font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.pill small{font-weight:500;color:var(--muted);font-size:13px}
+.pill[aria-pressed="true"]{background:var(--sel);color:var(--on-sel)}
+.label{font-size:12px;color:var(--muted);text-transform:none;margin-right:-6px}
+.stepper{display:inline-flex;align-items:center;background:var(--surface);border:1px solid var(--line-soft);border-radius:12px;padding:3px;gap:4px}
+.stepper button{width:48px;height:42px;border-radius:9px;font-size:24px;font-weight:600;background:var(--surface2)}
+.stepper button:disabled{opacity:.35}
+.stepper .lvl{min-width:132px;text-align:center;padding:0 6px}
+.stepper .lvl b{display:block;font-size:15px}
+.dots{display:flex;justify-content:center;gap:5px;margin-top:3px}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--root)}
+.spacer{flex:1}
+.board-wrap{background:var(--surface);border:1px solid var(--line-soft);border-radius:16px;padding:8px 10px 10px}
+#board{display:block;width:100%;height:auto}
+.under{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:4px 6px 0;font-size:13px;color:var(--muted)}
+.under .hint{color:var(--text);font-size:14px}
+.lg{display:inline-flex;align-items:center;gap:6px}
+.lg svg{width:18px;height:18px;flex:none}
+#spot{display:flex;align-items:center;gap:8px}
+.bottom{display:grid;grid-template-columns:minmax(190px,250px) 1fr;gap:12px;align-items:stretch}
+.card{background:var(--surface);border:1px solid var(--line-soft);border-radius:16px;padding:8px}
+#wheel{display:block;width:100%;height:auto;max-height:min(260px,30vh);min-height:180px}
+.chords{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.chord{background:var(--surface2);border-radius:12px;padding:8px 4px 4px;text-align:center;display:flex;flex-direction:column;align-items:center}
+.chord .num{font-size:14px;color:var(--muted);font-weight:600}
+.chord .nm{font-size:22px;font-weight:700;line-height:1.1}
+.chord.tonic .nm{color:var(--root)}
+.chord svg{width:100%;max-width:120px;height:auto;margin-top:2px}
+.chords-title{font-size:13px;color:var(--muted);margin:0 2px 6px}
+[hidden]{display:none!important}
+.jam-only{display:none}
+body.jam .jam-hide{display:none}
+body.jam .jam-only{display:inline-flex}
+body.jam .board-wrap{flex:1;display:flex;flex-direction:column;justify-content:center}
+body.jam #board{max-height:calc(100dvh - 190px)}
+body.jam .keyname h1{font-size:38px}
+@media (max-width:1120px){
+  .seg.roots button{min-width:38px;font-size:15px}
+  .seg button{padding:0 10px}
+  .pill{padding:0 12px}
+  #relBtn small{display:none}
+  .keyname{min-width:128px}
+  .keyname h1{font-size:26px}
+}
+@media (max-width:820px){
+  .bottom{grid-template-columns:1fr}
+  #wheel{max-height:240px}
+  .chords{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .keyname h1{font-size:26px}
+}
+svg text{font-family:inherit}
+.t-dot{font-weight:700;font-size:14px;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.t-fret{font-size:14px;fill:var(--muted);text-anchor:middle;font-weight:600}
+.t-fret.mark{fill:var(--text);font-size:16px;font-weight:700}
+.t-pos{font-size:13px;font-weight:600;text-anchor:middle;fill:var(--muted)}
+.t-pos.home{fill:var(--root)}
+.t-str{font-size:12px;fill:var(--muted);text-anchor:middle;dominant-baseline:central}
+.dim{opacity:.16}
+.w-name{font-weight:700;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.w-num{font-size:10.5px;font-weight:600;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.wedge{cursor:pointer}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="keyname">
+    <h1 id="keyTitle">C major</h1>
+    <p id="keySub"></p>
+  </div>
+  <div class="seg roots jam-hide" id="roots" role="group" aria-label="Key"></div>
+  <div class="seg jam-hide" id="modeSeg" role="group" aria-label="Major or minor">
+    <button data-mode="major">Major</button>
+    <button data-mode="minor">Minor</button>
+  </div>
+  <button class="pill" id="relBtn" title="Same notes, different home note"></button>
+  <span class="spacer"></span>
+  <button class="pill jam-only" id="jamExit">Exit jam view</button>
+</div>
+
+<div class="bar">
+  <div class="seg" id="notesSeg" role="group" aria-label="Notes shown">
+    <button data-notes="penta">Pentatonic</button>
+    <button data-notes="scale">+ Full scale</button>
+  </div>
+  <div class="stepper" aria-label="How much of the neck to show">
+    <button id="less" aria-label="Show less">&minus;</button>
+    <div class="lvl"><b id="lvlName">Home shape</b><div class="dots" id="lvlDots"></div></div>
+    <button id="more" aria-label="Show more">+</button>
+  </div>
+  <div class="seg jam-hide" id="labelSeg" role="group" aria-label="Dot labels">
+    <button data-labels="names">Note names</button>
+    <button data-labels="degrees">Degrees</button>
+  </div>
+  <span class="spacer"></span>
+  <button class="pill jam-hide" id="jamBtn">Jam view</button>
+  <button class="pill jam-hide" id="themeBtn" aria-label="Switch light or dark">Light</button>
+</div>
+
+<div class="board-wrap">
+  <svg id="board" viewBox="0 0 1040 322" role="img" aria-label="Fretboard"></svg>
+  <div class="under">
+    <span class="hint" id="hint"></span>
+    <span class="spacer"></span>
+    <span id="spot" hidden></span>
+    <span id="legend" style="display:inline-flex;flex-wrap:wrap;gap:6px 14px"></span>
+  </div>
+</div>
+
+<div class="bottom jam-hide">
+  <div class="card"><svg id="wheel" viewBox="0 0 300 300" role="img" aria-label="Circle of fifths. Tap a key to select it."></svg></div>
+  <div class="card">
+    <p class="chords-title" id="chordsTitle"></p>
+    <div class="chords" id="chords"></div>
+    <div id="genreSlot" hidden></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ---------- Theory engine ---------- */
+const LETTERS = "CDEFGAB";
+const LETTER_PC = {C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+const MAJ_ROOTS = ["C","Db","D","Eb","E","F","Gb","G","Ab","A","Bb","B"];
+const MIN_ROOTS = ["C","C#","D","Eb","E","F","F#","G","G#","A","Bb","B"];
+const SCALES = {
+  major:{steps:[0,2,4,5,7,9,11], penta:[0,1,2,4,5], degrees:["1","2","3","4","5","6","7"],
+         numerals:["I","ii","iii","IV","V","vi","vii°"], quals:["M","m","m","M","M","m","d"]},
+  minor:{steps:[0,2,3,5,7,8,10], penta:[0,2,3,4,6], degrees:["1","2","♭3","4","5","♭6","♭7"],
+         numerals:["i","ii°","III","iv","v","VI","VII"], quals:["m","d","M","m","m","M","M"]}
+};
+const OPEN = [4,11,7,2,9,4];           // string pitch classes, high e first
+const STRING_NAMES = ["e","B","G","D","A","E"];
+const LAST_FRET = 17;
+const FIFTHS = [0,7,2,9,4,11,6,1,8,3,10,5];
+/* Future genre packs plug in here: {id:{label, extraNotes:[semitones from tonic], voicings:{}, progressions:[]}} */
+const GENRE_PACKS = {};
+
+function pretty(n){ return n.replace(/#/g,"♯").replace(/b/g,"♭"); }
+function namePc(n){ let pc=LETTER_PC[n[0]]; for(const c of n.slice(1)) pc += c==="#"?1:-1; return (pc+12)%12; }
+function spell(rootName, steps){
+  const li = LETTERS.indexOf(rootName[0]), rpc = namePc(rootName);
+  return steps.map((st,d)=>{
+    const L = LETTERS[(li+d)%7], diff = ((rpc+st) - LETTER_PC[L] + 24) % 12;
+    const acc = diff===0?"":diff===1?"#":diff===2?"##":diff===11?"b":"bb";
+    return L+acc;
+  });
+}
+function keyInfo(pc, mode){
+  const S = SCALES[mode];
+  const rootName = (mode==="major"?MAJ_ROOTS:MIN_ROOTS)[pc];
+  const names = spell(rootName, S.steps);
+  const pcs = S.steps.map(s=>(pc+s)%12);
+  const pentaPcs = S.penta.map(i=>pcs[i]);
+  const relPc = mode==="major" ? (pc+9)%12 : (pc+3)%12;
+  const relMode = mode==="major" ? "minor" : "major";
+  const relName = mode==="major" ? names[5] : names[2];
+  const minorPc = mode==="minor" ? pc : relPc;
+  const home = (minorPc - 4 + 12) % 12;      // fret of the minor root on the low E string
+  const chords = pcs.map((p,i)=>({pc:p, q:S.quals[i], numeral:S.numerals[i],
+    name: pretty(names[i]) + (S.quals[i]==="m"?"m":S.quals[i]==="d"?"°":"")}));
+  return {pc, mode, rootName, names, pcs, pentaPcs, relPc, relMode, relName, home, chords, S};
+}
+
+/* ---------- Positions ---------- */
+const BOX = {1:[0,3], 2:[2,5], 3:[4,8], 4:[7,10], 5:[9,12]};
+function inst(home, pos, shift){ return {pos, lo:home+BOX[pos][0]+shift, hi:home+BOX[pos][1]+shift, shift}; }
+function fits(w){ return w.lo>=0 && w.hi<=LAST_FRET; }
+function levelWindows(home, level){
+  const out = [Object.assign(inst(home,1,0),{home:true})];
+  if(level>=2){
+    const below = inst(home,5,-12); if(fits(below)) out.push(below);
+    const above = inst(home,2,0); if(fits(above)) out.push(above);
+  }
+  if(level>=3){
+    const up = inst(home,4,0), down = inst(home,4,-12);
+    if(fits(up)) out.push(up); else if(fits(down)) out.push(down);
+  }
+  return out.sort((a,b)=>a.lo-b.lo);
+}
+function allInstances(home){
+  const out=[];
+  for(let pos=1;pos<=5;pos++) for(const sh of [-12,0,12]){
+    const w=inst(home,pos,sh); w.lo=Math.max(0,w.lo); w.hi=Math.min(LAST_FRET,w.hi);
+    if(w.hi-w.lo>=2){ if(pos===1&&sh===0) w.home=true; out.push(w); }
+  }
+  return out.sort((a,b)=>a.lo-b.lo);
+}
+/* Diagonal pentatonic run, as [stringFromLowE, fretOffsetFromHome] */
+const RUN = [[0,-2],[0,0],[1,-2],[1,0],[1,2],[2,0],[2,2],[3,0],[3,2],[3,4],[4,3],[4,5],[5,3],[5,5]];
+
+/* ---------- Chord shapes (low E to high e, -1 = muted) ---------- */
+const OPEN_CHORDS = {"0M":[-1,3,2,0,1,0],"2M":[-1,-1,0,2,3,2],"4M":[0,2,2,1,0,0],"7M":[3,2,0,0,0,3],"9M":[-1,0,2,2,2,0],
+                     "9m":[-1,0,2,2,1,0],"4m":[0,2,2,0,0,0],"2m":[-1,-1,0,2,3,1]};
+function chordShape(pc,q){
+  if(q==="d"){ const a=(pc-9+12)%12, e=(pc-4+12)%12; return a<=e ? {frets:[-1,a,a+1,a+2,a+1,-1]} : {frets:[e,e+1,e+2,e,-1,-1]}; }
+  const key=pc+q; if(OPEN_CHORDS[key]) return {frets:OPEN_CHORDS[key]};
+  const e=(pc-4+12)%12, a=(pc-9+12)%12;
+  if(e<=a) return {frets: q==="M"?[e,e+2,e+2,e+1,e,e]:[e,e+2,e+2,e,e,e], barre:{fret:e,from:0}};
+  return {frets: q==="M"?[-1,a,a+2,a+2,a+2,a]:[-1,a,a+2,a+2,a+1,a], barre:{fret:a,from:1}};
+}
+
+/* ---------- State ---------- */
+const LEVELS = ["Home shape","Neighbours","Second home","Whole neck"];
+let state = {pc:0, mode:"major", notes:"penta", level:1, labels:"names", theme:null, jam:false, spot:0};
+try{ const s=JSON.parse(localStorage.getItem("fretmap")||"null"); if(s) state=Object.assign(state,s,{jam:false}); }catch(e){}
+if(!state.theme) state.theme = (window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches) ? "light" : "dark";
+function save(){ try{ localStorage.setItem("fretmap", JSON.stringify(state)); }catch(e){} }
+function set(patch){ Object.assign(state,patch); save(); render(); }
+
+/* ---------- Fretboard ---------- */
+const NUT=58, FW=(1040-NUT-12)/LAST_FRET, SY0=74, SGAP=37;
+const fx = f => f===0 ? 30 : NUT + (f-0.5)*FW;
+const sy = s => SY0 + s*SGAP;
+let runShown=false;
+function renderBoard(k){
+  const el=document.getElementById("board"); let h="";
+  const bottom=sy(5), top=sy(0);
+  // inlays
+  for(const f of [3,5,7,9,15,17]) h+=`<circle cx="${fx(f)}" cy="${(top+bottom)/2}" r="9" fill="var(--inlay)"/>`;
+  h+=`<circle cx="${fx(12)}" cy="${sy(1.5)}" r="9" fill="var(--inlay)"/><circle cx="${fx(12)}" cy="${sy(3.5)}" r="9" fill="var(--inlay)"/>`;
+  // frets and nut
+  for(let f=1;f<=LAST_FRET;f++) h+=`<line x1="${NUT+f*FW}" y1="${top}" x2="${NUT+f*FW}" y2="${bottom}" stroke="var(--fret)" stroke-width="2"/>`;
+  h+=`<line x1="${NUT}" y1="${top-1}" x2="${NUT}" y2="${bottom+1}" stroke="var(--nut)" stroke-width="6"/>`;
+  // strings
+  for(let s=0;s<6;s++){
+    h+=`<line x1="${NUT}" y1="${sy(s)}" x2="${NUT+LAST_FRET*FW}" y2="${sy(s)}" stroke="var(--string)" stroke-width="${1.2+s*0.45}"/>`;
+    h+=`<text class="t-str" x="8" y="${sy(s)}">${STRING_NAMES[s]}</text>`;
+  }
+  // fret numbers
+  for(let f=1;f<=LAST_FRET;f++){
+    const mark=[3,5,7,9,12,15,17].includes(f);
+    h+=`<text class="t-fret${mark?" mark":""}" x="${fx(f)}" y="${bottom+38}">${f}</text>`;
+  }
+  // active windows
+  const whole = state.level===4;
+  const wins = whole ? allInstances(k.home) : levelWindows(k.home, state.level);
+  const active = f => whole || wins.some(w=>f>=w.lo&&f<=w.hi);
+  const lit = f => !whole || !state.spot || wins.some(w=>w.pos===state.spot&&f>=w.lo&&f<=w.hi);
+  // position brackets
+  const rows=[-99,-99];
+  for(const w of wins){
+    if(whole && state.spot && w.pos!==state.spot) continue;
+    const x1 = w.lo===0 ? 12 : NUT+(w.lo-1)*FW+5, x2 = NUT+w.hi*FW-5;
+    let row = x1 > rows[0]+4 ? 0 : (x1 > rows[1]+4 ? 1 : 0); rows[row]=x2;
+    const y = row===0 ? 40 : 18, col = w.home ? "var(--root)" : "var(--line)";
+    h+=`<path d="M${x1} ${y+8} V${y} H${x2} V${y+8}" fill="none" stroke="${col}" stroke-width="${w.home?2.5:1.5}" stroke-linecap="round"/>`;
+    h+=`<text class="t-pos${w.home?" home":""}" x="${(x1+x2)/2}" y="${y-5}">${w.home?"Home shape":"Position "+w.pos}</text>`;
+  }
+  // diagonal run
+  runShown=false;
+  if(state.level===2||state.level===3){
+    const shift = k.home>=2 ? 0 : (k.home===0 ? 12 : 0);
+    const pts = RUN.map(([ls,off])=>[5-ls, k.home+off+shift]).filter(([s,f])=>f>=0&&f<=LAST_FRET&&active(f));
+    runShown = pts.length>=6;
+    if(runShown) h+=`<polyline points="${pts.map(([s,f])=>fx(f)+","+sy(s)).join(" ")}" fill="none" stroke="var(--path)" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" opacity=".22"/>`;
+  }
+  // dots
+  for(let s=0;s<6;s++) for(let f=0;f<=LAST_FRET;f++){
+    const pc=(OPEN[s]+f)%12, di=k.pcs.indexOf(pc); if(di<0||!active(f)) continue;
+    const isPenta=k.pentaPcs.includes(pc); if(!isPenta && state.notes!=="scale") continue;
+    const label = state.labels==="names" ? pretty(k.names[di]) : k.S.degrees[di];
+    const x=fx(f), y=sy(s), dim = lit(f) ? "" : ' class="dim"';
+    const fs = label.length>2 ? 11 : (label.length>1 ? 13 : 15);
+    let c, tf;
+    if(pc===k.pc){ c=`<circle cx="${x}" cy="${y}" r="16" fill="var(--root)"/>`; tf="var(--on-root)"; }
+    else if(!isPenta){ c=`<circle cx="${x}" cy="${y}" r="12.5" fill="var(--surface)" stroke="var(--extra)" stroke-width="2.5"/>`; tf="var(--extra)"; }
+    else if(pc===k.relPc){ c=`<circle cx="${x}" cy="${y}" r="13.5" fill="var(--penta)" stroke="var(--root)" stroke-width="4"/>`; tf="var(--on-penta)"; }
+    else { c=`<circle cx="${x}" cy="${y}" r="14" fill="var(--penta)"/>`; tf="var(--on-penta)"; }
+    h+=`<g${dim}>${c}<text class="t-dot" x="${x}" y="${y}" fill="${tf}" style="font-size:${fs}px">${label}</text></g>`;
+  }
+  el.innerHTML=h;
+}
+function renderUnder(k){
+  const tonic=pretty(k.rootName), rel=pretty(k.relName), a=k.home, b=k.home+3;
+  const span = a===0 ? "open to fret 3" : `frets ${a}–${b}`;
+  document.getElementById("hint").textContent = k.mode==="major"
+    ? `Home shape: ${span}. It is the ${rel} minor box, and ${tonic} is home.`
+    : `Home shape: ${span}, starting on ${tonic} on the low E string.`;
+  const sw = inner => `<svg viewBox="0 0 18 18">${inner}</svg>`;
+  let lg = `<span class="lg">${sw('<circle cx="9" cy="9" r="8" fill="var(--root)"/>')}${tonic} (home)</span>`
+    + `<span class="lg">${sw('<circle cx="9" cy="9" r="6.5" fill="var(--penta)" stroke="var(--root)" stroke-width="3"/>')}${rel} (relative ${k.relMode} root)</span>`
+    + `<span class="lg">${sw('<circle cx="9" cy="9" r="7.5" fill="var(--penta)"/>')}Pentatonic</span>`;
+  if(state.notes==="scale") lg += `<span class="lg">${sw('<circle cx="9" cy="9" r="6.5" fill="none" stroke="var(--extra)" stroke-width="2.5"/>')}Extra scale notes</span>`;
+  if(runShown) lg += `<span class="lg">${sw('<rect x="1" y="5" width="16" height="8" rx="4" fill="var(--path)" opacity=".35"/>')}Diagonal run</span>`;
+  document.getElementById("legend").innerHTML = lg;
+  const spot=document.getElementById("spot");
+  spot.hidden = state.level!==4;
+  document.getElementById("hint").hidden = state.level===4;
+  if(state.level===4){
+    spot.innerHTML = `<span>Spotlight</span><span class="seg">` + [0,1,2,3,4,5].map(p=>
+      `<button data-spot="${p}" aria-pressed="${state.spot===p}">${p===0?"All":p}</button>`).join("") + `</span>`;
+  }
+}
+
+/* ---------- Key wheel ---------- */
+function arc(cx,cy,r1,r2,a1,a2){
+  const p=(r,a)=>[cx+r*Math.cos(a*Math.PI/180), cy+r*Math.sin(a*Math.PI/180)].map(v=>v.toFixed(2)).join(" ");
+  return `M${p(r2,a1)} A${r2} ${r2} 0 0 1 ${p(r2,a2)} L${p(r1,a2)} A${r1} ${r1} 0 0 0 ${p(r1,a1)} Z`;
+}
+function renderWheel(k){
+  const majPc = k.mode==="major" ? k.pc : k.relPc, idx = FIFTHS.indexOf(majPc);
+  const outNum = k.mode==="major" ? {"-1":"IV","0":"I","1":"V"} : {"-1":"VI","0":"III","1":"VII"};
+  const inNum  = k.mode==="major" ? {"-1":"ii","0":"vi","1":"iii"} : {"-1":"iv","0":"i","1":"v"};
+  let h="";
+  for(let i=0;i<12;i++){
+    const a=-90+i*30, d=((i-idx+18)%12)-6, inKey=Math.abs(d)<=1;
+    const mp=FIFTHS[i], np=(mp+9)%12;
+    for(const ring of ["out","in"]){
+      const isOut=ring==="out", r1=isOut?98:52, r2=isOut?147:98, rm=(r1+r2)/2;
+      const isTonic = inKey && d===0 && ((isOut&&k.mode==="major")||(!isOut&&k.mode==="minor"));
+      const fill = isTonic ? "var(--root)" : inKey ? "var(--surface2)" : "var(--surface)";
+      const tf = isTonic ? "var(--on-root)" : inKey ? "var(--text)" : "var(--muted)";
+      const name = isOut ? pretty(MAJ_ROOTS[mp]) : pretty(MIN_ROOTS[np])+"m";
+      const num = inKey ? (isOut?outNum:inNum)[d] : "";
+      const tx=150+rm*Math.cos(a*Math.PI/180), ty=150+rm*Math.sin(a*Math.PI/180);
+      h+=`<g class="wedge" data-pc="${isOut?mp:np}" data-mode="${isOut?"major":"minor"}">`
+        +`<path d="${arc(150,150,r1,r2,a-15,a+15)}" fill="${fill}" stroke="${inKey?"var(--root)":"var(--line)"}" stroke-width="${inKey?1.6:1}"/>`
+        +`<text class="w-name" x="${tx.toFixed(1)}" y="${(ty-(num?5:0)).toFixed(1)}" fill="${tf}" style="font-size:${isOut?16:12.5}px">${name}</text>`
+        +(num?`<text class="w-num" x="${tx.toFixed(1)}" y="${(ty+(isOut?11:9)).toFixed(1)}" fill="${tf}" opacity=".8">${num}</text>`:"")
+        +`</g>`;
+    }
+  }
+  h+=`<text class="w-name" x="150" y="143" fill="var(--text)" style="font-size:17px">${pretty(k.rootName)}</text>`
+    +`<text class="w-num" x="150" y="162" fill="var(--muted)" style="font-size:11.5px">${k.mode}</text>`;
+  document.getElementById("wheel").innerHTML=h;
+}
+
+/* ---------- Chords ---------- */
+function chordSvg(shape){
+  const fr=shape.frets, pos=fr.filter(f=>f>0), max=Math.max(...pos,0), min=pos.length?Math.min(...pos):1;
+  const base = max<=4 ? 1 : min;
+  const X=i=>14+i*11, Y=j=>24+j*15;
+  let h="";
+  for(let j=0;j<=4;j++) h+=`<line x1="${X(0)}" y1="${Y(j)}" x2="${X(5)}" y2="${Y(j)}" stroke="var(--fret)" stroke-width="${j===0&&base===1?3.5:1.2}"${j===0&&base===1?' style="stroke:var(--nut)"':""}/>`;
+  for(let i=0;i<6;i++) h+=`<line x1="${X(i)}" y1="${Y(0)}" x2="${X(i)}" y2="${Y(4)}" stroke="var(--string)" stroke-width="1.2"/>`;
+  if(base>1) h+=`<text x="${X(5)+7}" y="${Y(0.5)}" style="font-size:10px;font-weight:600;dominant-baseline:central" fill="var(--muted)">${base}fr</text>`;
+  if(shape.barre && shape.barre.fret>0){
+    const y=Y(shape.barre.fret-base+0.5);
+    h+=`<line x1="${X(shape.barre.from)}" y1="${y}" x2="${X(5)}" y2="${y}" stroke="var(--penta)" stroke-width="9" stroke-linecap="round"/>`;
+  }
+  fr.forEach((f,i)=>{
+    if(f<0) h+=`<text x="${X(i)}" y="14" style="font-size:10px;text-anchor:middle" fill="var(--muted)">×</text>`;
+    else if(f===0) h+=`<circle cx="${X(i)}" cy="11" r="3.2" fill="none" stroke="var(--muted)" stroke-width="1.3"/>`;
+    else h+=`<circle cx="${X(i)}" cy="${Y(f-base+0.5)}" r="4.6" fill="var(--penta)"/>`;
+  });
+  return `<svg viewBox="0 0 92 92" aria-hidden="true">${h}</svg>`;
+}
+function renderChords(k){
+  document.getElementById("chordsTitle").textContent = `Chords in ${pretty(k.rootName)} ${k.mode}`;
+  document.getElementById("chords").innerHTML = k.chords.map((c,i)=>
+    `<div class="chord${i===0?" tonic":""}"><span class="num">${c.numeral}</span><span class="nm">${c.name}</span>${chordSvg(chordShape(c.pc,c.q))}</div>`).join("");
+}
+
+/* ---------- Controls ---------- */
+function render(){
+  const k=keyInfo(state.pc,state.mode);
+  document.documentElement.dataset.theme=state.theme;
+  document.body.classList.toggle("jam",state.jam);
+  document.getElementById("keyTitle").textContent=`${pretty(k.rootName)} ${k.mode}`;
+  document.getElementById("keySub").textContent=k.names.map(pretty).join("  ");
+  const names = state.mode==="major"?MAJ_ROOTS:MIN_ROOTS;
+  document.getElementById("roots").innerHTML=[0,1,2,3,4,5,6,7,8,9,10,11].map(p=>
+    `<button data-pc="${p}" aria-pressed="${p===state.pc}">${pretty(names[p])}</button>`).join("");
+  for(const b of document.querySelectorAll("#modeSeg button")) b.setAttribute("aria-pressed", b.dataset.mode===state.mode);
+  for(const b of document.querySelectorAll("#notesSeg button")) b.setAttribute("aria-pressed", b.dataset.notes===state.notes);
+  for(const b of document.querySelectorAll("#labelSeg button")) b.setAttribute("aria-pressed", b.dataset.labels===state.labels);
+  document.getElementById("relBtn").innerHTML=`<span>⇄ ${pretty(k.relName)} ${k.relMode}</span><small>relative</small>`;
+  document.getElementById("lvlName").textContent=LEVELS[state.level-1];
+  document.getElementById("lvlDots").innerHTML=[1,2,3,4].map(i=>`<i class="${i<=state.level?"on":""}"></i>`).join("");
+  document.getElementById("less").disabled=state.level===1;
+  document.getElementById("more").disabled=state.level===4;
+  document.getElementById("themeBtn").textContent=state.theme==="dark"?"Light":"Dark";
+  document.querySelector('meta[name="theme-color"]').content=state.theme==="dark"?"#14161a":"#f4f2ec";
+  renderBoard(k); renderUnder(k); renderWheel(k); renderChords(k);
+}
+function relative(){ const k=keyInfo(state.pc,state.mode); set({pc:k.relPc, mode:k.relMode}); }
+function step(d){ set({level:Math.min(4,Math.max(1,state.level+d))}); }
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button,.wedge"); if(!t) return;
+  if(t.classList.contains("wedge")) return set({pc:+t.dataset.pc, mode:t.dataset.mode});
+  if(t.dataset.spot!==undefined) return set({spot:+t.dataset.spot});
+  if(t.dataset.pc!==undefined) return set({pc:+t.dataset.pc});
+  if(t.dataset.mode) return set({mode:t.dataset.mode});
+  if(t.dataset.notes) return set({notes:t.dataset.notes});
+  if(t.dataset.labels) return set({labels:t.dataset.labels});
+  if(t.id==="relBtn") return relative();
+  if(t.id==="less") return step(-1);
+  if(t.id==="more") return step(1);
+  if(t.id==="jamBtn"||t.id==="jamExit") return set({jam:!state.jam});
+  if(t.id==="themeBtn") return set({theme:state.theme==="dark"?"light":"dark"});
+});
+document.addEventListener("keydown",e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey) return;
+  const key=e.key.toLowerCase();
+  if(key==="+"||key==="="||key==="arrowup") step(1);
+  else if(key==="-"||key==="arrowdown") step(-1);
+  else if(key==="r") relative();
+  else if(key==="p") set({notes:state.notes==="penta"?"scale":"penta"});
+  else if(key==="m") set({mode:state.mode==="major"?"minor":"major"});
+  else if(key==="j") set({jam:!state.jam});
+  else if(key==="escape"&&state.jam) set({jam:false});
+  else return;
+  e.preventDefault();
+});
+render();
+
+/* Keep the screen awake while the page is visible, where supported */
+let wake=null;
+async function keepAwake(){ try{ if("wakeLock" in navigator && document.visibilityState==="visible") wake=await navigator.wakeLock.request("screen"); }catch(e){} }
+document.addEventListener("visibilitychange",keepAwake); keepAwake();
+/* Offline support when served over http(s) */
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+  navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
